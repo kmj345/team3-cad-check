@@ -1,0 +1,25 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: team3-cad-check
+  namespace: team3
+  labels:
+    app.kubernetes.io/part-of: team3-cad-check
+
+  annotations:
+    haproxy.router.openshift.io/timeout: 150s
+    haproxy.router.openshift.io/rate-limit-connections: "true"
+    haproxy.router.openshift.io/rate-limit-connections.concurrent-tcp: "5"
+    haproxy.router.openshift.io/rate-limit-connections.rate-http: "10"
+
+spec:
+  to:
+    kind: Service
+    name: team3-cad-check
+
+  port:
+    targetPort: http
+
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
