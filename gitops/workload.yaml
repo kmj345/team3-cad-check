@@ -33,6 +33,13 @@ spec:
           image: __IMAGE__
           imagePullPolicy: Always
 
+          env:
+            - name: CAD_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: team3-cad-check-api-auth
+                  key: token
+
           ports:
             - name: http
               containerPort: 8080

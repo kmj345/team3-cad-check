@@ -1,9 +1,12 @@
 import json
+import os
+import hmac
 import subprocess
 import tempfile
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, Request
+from fastapi.responses import JSONResponse
 
 app = FastAPI(
     title="CAD Structural Check API",
@@ -12,6 +15,33 @@ app = FastAPI(
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
 CHECK_TIMEOUT = 120
+
+
+# API Key authentication
+@app.middleware("http")
+async def authenticate(request: Request, call_next):
+    # Allow health checks without authentication
+    if request.method == "GET" and request.url.path == "/health":
+        return await call_next(request)
+
+    expected = os.environ.get("CAD_API_TOKEN")
+    provided = request.headers.get("X-API-Key", "")
+
+    if not expected:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "API authentication not configured"}
+        )
+
+    if not hmac.compare_digest(
+        expected.encode(), provided.encode()
+    ):
+        return JSONResponse(
+            status_code=401,
+            content={"detail": "Invalid API key"}
+        )
+
+    return await call_next(request)
 
 
 @app.get("/health")
@@ -42,12 +72,14 @@ def check(
 
     try:
         plan_json = json.loads(plan_data)
+
         if not isinstance(plan_json, dict):
             raise ValueError("Plan must be a JSON object")
+
     except (ValueError, UnicodeError):
         raise HTTPException(400, "Invalid plan JSON")
 
-    # 2. Create an isolated temporary working directory
+    # 2. Create a temporary working directory
     with tempfile.TemporaryDirectory(prefix="cad-api-") as temp:
         workdir = Path(temp)
 
@@ -66,16 +98,23 @@ def check(
             "--output", str(output_path)
         ]
 
+        # Do not directly pass the API token to the CAD checker
+        checker_env = os.environ.copy()
+        checker_env.pop("CAD_API_TOKEN", None)
+
         try:
             result = subprocess.run(
                 command,
                 cwd=workdir,
+                env=checker_env,
                 stdin=subprocess.DEVNULL,
                 timeout=CHECK_TIMEOUT,
                 check=False
             )
+
         except subprocess.TimeoutExpired:
             raise HTTPException(504, "CAD inspection timed out")
+
         except OSError:
             raise HTTPException(500, "CAD checker execution failed")
 
@@ -90,8 +129,10 @@ def check(
             report = json.loads(
                 report_path.read_text(encoding="utf-8")
             )
+
             if not isinstance(report, dict):
                 raise ValueError("Invalid report")
+
         except (OSError, ValueError):
             raise HTTPException(500, "Invalid inspection report")
 
