@@ -1,0 +1,128 @@
+{
+  "artifactId": "fail-overlap-stl",
+  "checks": [
+    {
+      "expectedAnnotation": "# @main_component fixed_block",
+      "mainComponent": "fixed_block",
+      "message": "Final source declares the Plan main component convention.",
+      "name": "main_component",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "elapsedMs": 12933.0,
+      "message": "Preview and export diagnostics are clean.",
+      "name": "runtime_diagnostics",
+      "ok": true,
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "actualBytes": 1284.0,
+      "actualSha256": "51d61ba87dd9bc201e22ef3486f88249defef3618124ffad40c688d924167285",
+      "expectedBytes": 1284.0,
+      "expectedSha256": "51d61ba87dd9bc201e22ef3486f88249defef3618124ffad40c688d924167285",
+      "message": "STL artifact exists and manifest hash/size match.",
+      "name": "artifact_manifest",
+      "passed": true,
+      "severity": "info",
+      "stlPath": "C:\\Users\\kkj48\\Desktop\\IoT_TermProject\\cad-samples\\fail-overlap\\result\\assembly.stl"
+    },
+    {
+      "engine": "native-stl-parser",
+      "error": null,
+      "message": "STL mesh loaded.",
+      "name": "stl_load",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "bodyCount": 2,
+      "message": "Exact solids were validated at source apply (2 bodies).",
+      "name": "solid_validity",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "candidatePairs": 1,
+      "interferences": [
+        {
+          "bounds": {
+            "max": [
+              10.0000001,
+              10.0000001,
+              10.0000001
+            ],
+            "min": [
+              7.9999999,
+              -1e-07,
+              -1e-07
+            ]
+          },
+          "centroid": [
+            9.0,
+            5.0,
+            5.0
+          ],
+          "left": {
+            "bodyNumber": 1,
+            "label": "fixed_block"
+          },
+          "overlapVolumeMm3": 199.99999999999994,
+          "right": {
+            "bodyNumber": 2,
+            "label": "moving_block"
+          }
+        }
+      ],
+      "message": "Bodies overlap by more than 1.0 mm^3: fixed_block (body 1) and moving_block (body 2) overlap by 200.0 mm^3 around (9.0, 5.0, 5.0).",
+      "name": "body_interference",
+      "passed": false,
+      "severity": "error",
+      "thresholdMm3": 1.0
+    },
+    {
+      "actual": {
+        "x": 18.0,
+        "y": 10.0,
+        "z": 10.0
+      },
+      "actualNormalized": [
+        1.0,
+        0.555556,
+        0.555556
+      ],
+      "axisDeltas": [
+        0.0,
+        0.055556,
+        0.055556
+      ],
+      "expected": {
+        "tolerance": 0.3,
+        "x": 2.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "expectedNormalized": [
+        1.0,
+        0.5,
+        0.5
+      ],
+      "maxAxisDelta": 0.055556,
+      "message": "Bounding box aspect ratio is within tolerance.",
+      "name": "aspect_ratio",
+      "passed": true,
+      "severity": "info"
+    }
+  ],
+  "contractType": "cadgen-ax.structural_report.v1",
+  "failureReport": {
+    "contractType": "cadgen-ax.failure_report.v1",
+    "nextAction": "refine_plan_or_source",
+    "reason": "body_interference_failed"
+  },
+  "mainComponent": "fixed_block",
+  "passed": false,
+  "revisionId": "74472abd7159680f74b8b6d795d73eb2ea47eaf00e442df47cd54d50f63afdc8",
+  "runId": "a9006c16-2d1b-4ccb-b5a5-11060f651123"
+}

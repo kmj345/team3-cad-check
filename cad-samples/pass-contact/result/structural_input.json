@@ -1,0 +1,51 @@
+{
+  "runId": "c5c185b0-f35e-4de6-9cd9-9be6f9d50d1d",
+  "revisionId": "a25f3dc7c8ff462e3bb32cd5997e832da20dc6806dec6fe5734b494382b2a3fd",
+  "artifactId": "pass-contact-stl",
+  "plan": {
+    "schemaVersion": "cad_model_plan.v1",
+    "summary": "Two separate 10 mm blocks arranged along X, nominal envelope 20 x 10 x 10 mm.",
+    "mainComponent": {
+      "name": "fixed_block",
+      "purpose": "stationary reference block",
+      "requiredFeatures": [
+        "box"
+      ]
+    },
+    "supportingComponents": [
+      {
+        "name": "moving_block",
+        "purpose": "positioned second block"
+      }
+    ],
+    "expectedAspectRatio": {
+      "x": 2,
+      "y": 1,
+      "z": 1,
+      "tolerance": 0.3
+    },
+    "sourceLanguage": "cadquery",
+    "runtimeConstraints": {
+      "runtime": "cadquery-local",
+      "mainComponentAnnotation": "# @main_component fixed_block"
+    }
+  },
+  "stlPath": "assembly.stl",
+  "sourceText": "\"\"\"Two 10 mm blocks, positioned in millimetres.\"\"\"\nimport cadquery as cq\n\n# @main_component fixed_block\nMOVING_X_MM = 10.0\n\nfixed_block = cq.Solid.makeBox(10, 10, 10)\nmoving_block = fixed_block.translate((MOVING_X_MM, 0, 0))\n\nassembly = cq.Assembly(name=\"two_blocks\")\nassembly.add(fixed_block, name=\"fixed_block\", color=cq.Color(0.22, 0.46, 0.70))\nassembly.add(moving_block, name=\"moving_block\", color=cq.Color(0.94, 0.66, 0.29))\n",
+  "artifactManifest": {
+    "bytes": 1284,
+    "sha256": "9c9586ae0bff870b1b8a156260dc481d98cf0913229fdf3e285a7f7e4f17c232"
+  },
+  "runtimeDiagnostics": {
+    "ok": true,
+    "elapsedMs": 12935,
+    "items": []
+  },
+  "bodyInterference": {
+    "thresholdMm3": 1.0,
+    "bodyCount": 2,
+    "candidatePairs": 1,
+    "passed": true,
+    "interferences": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "cad_model_plan.v1",
+  "summary": "Two separate 10 mm blocks arranged along X, nominal envelope 20 x 10 x 10 mm.",
+  "mainComponent": {
+    "name": "fixed_block",
+    "purpose": "stationary reference block",
+    "requiredFeatures": ["box"]
+  },
+  "supportingComponents": [{"name": "moving_block", "purpose": "positioned second block"}],
+  "expectedAspectRatio": {"x": 2, "y": 1, "z": 1, "tolerance": 0.3},
+  "sourceLanguage": "cadquery",
+  "runtimeConstraints": {
+    "runtime": "cadquery-local",
+    "mainComponentAnnotation": "# @main_component fixed_block"
+  }
+}

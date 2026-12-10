@@ -1,0 +1,4 @@
+cad-samples/run_sample.py text eol=lf
+ci/*.py text eol=lf
+ci/fixtures/*.brep -text
+ci/fixtures/*.step -text

@@ -1,0 +1,15 @@
+stages: [test]
+
+variables:
+  # For a shared runner set this variable to the team registry image for this commit.
+  CAD_SUITE_IMAGE: "sha256:e639bb49133b8eccd206a15f5bea15b4f5244358c5d17f9a5c534f08e3db7780"
+
+cad-suite-regression:
+  stage: test
+  image: "$CAD_SUITE_IMAGE"
+  script:
+    - python ci/verify_suite.py --output reports
+  artifacts:
+    when: always
+    paths:
+      - reports/

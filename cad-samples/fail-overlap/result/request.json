@@ -1,0 +1,20 @@
+{
+  "protocolVersion": 1,
+  "requestId": "a9006c16-2d1b-4ccb-b5a5-11060f651123",
+  "geometrySource": "bodyBrep",
+  "exactBrep": null,
+  "bodies": [
+    {
+      "bodyNumber": 1,
+      "label": "fixed_block",
+      "path": "bodies/body-0001.brep",
+      "sha256": "09d298a5123a8d8c127b88f39fbe726fdcd828ee35a2c4289cb1b51fd070a2b1"
+    },
+    {
+      "bodyNumber": 2,
+      "label": "moving_block",
+      "path": "bodies/body-0002.brep",
+      "sha256": "11eead41e9af7b58c7d5f8b605e5623829995983798678029c9485861f0faeab"
+    }
+  ]
+}

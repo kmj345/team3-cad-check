@@ -1,0 +1,94 @@
+{
+  "artifactId": "pass-contact-stl",
+  "checks": [
+    {
+      "expectedAnnotation": "# @main_component fixed_block",
+      "mainComponent": "fixed_block",
+      "message": "Final source declares the Plan main component convention.",
+      "name": "main_component",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "elapsedMs": 12935.0,
+      "message": "Preview and export diagnostics are clean.",
+      "name": "runtime_diagnostics",
+      "ok": true,
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "actualBytes": 1284.0,
+      "actualSha256": "9c9586ae0bff870b1b8a156260dc481d98cf0913229fdf3e285a7f7e4f17c232",
+      "expectedBytes": 1284.0,
+      "expectedSha256": "9c9586ae0bff870b1b8a156260dc481d98cf0913229fdf3e285a7f7e4f17c232",
+      "message": "STL artifact exists and manifest hash/size match.",
+      "name": "artifact_manifest",
+      "passed": true,
+      "severity": "info",
+      "stlPath": "C:\\Users\\kkj48\\Desktop\\IoT_TermProject\\cad-samples\\pass-contact\\result\\assembly.stl"
+    },
+    {
+      "engine": "native-stl-parser",
+      "error": null,
+      "message": "STL mesh loaded.",
+      "name": "stl_load",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "bodyCount": 2,
+      "message": "Exact solids were validated at source apply (2 bodies).",
+      "name": "solid_validity",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "candidatePairs": 1,
+      "interferences": [],
+      "message": "No body pair overlaps by more than 1.0 mm^3.",
+      "name": "body_interference",
+      "passed": true,
+      "severity": "info",
+      "thresholdMm3": 1.0
+    },
+    {
+      "actual": {
+        "x": 20.0,
+        "y": 10.0,
+        "z": 10.0
+      },
+      "actualNormalized": [
+        1.0,
+        0.5,
+        0.5
+      ],
+      "axisDeltas": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "tolerance": 0.3,
+        "x": 2.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "expectedNormalized": [
+        1.0,
+        0.5,
+        0.5
+      ],
+      "maxAxisDelta": 0.0,
+      "message": "Bounding box aspect ratio is within tolerance.",
+      "name": "aspect_ratio",
+      "passed": true,
+      "severity": "info"
+    }
+  ],
+  "contractType": "cadgen-ax.structural_report.v1",
+  "mainComponent": "fixed_block",
+  "passed": true,
+  "revisionId": "a25f3dc7c8ff462e3bb32cd5997e832da20dc6806dec6fe5734b494382b2a3fd",
+  "runId": "c5c185b0-f35e-4de6-9cd9-9be6f9d50d1d"
+}

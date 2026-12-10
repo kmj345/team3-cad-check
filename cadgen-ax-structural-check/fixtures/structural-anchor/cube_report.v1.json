@@ -1,0 +1,82 @@
+{
+  "artifactId": "artifact-structural-cube-stl",
+  "checks": [
+    {
+      "expectedAnnotation": "// @main_component unit_cube",
+      "mainComponent": "unit_cube",
+      "message": "Final source declares the Plan main component convention.",
+      "name": "main_component",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "elapsedMs": 7,
+      "message": "Preview and export diagnostics are clean.",
+      "name": "runtime_diagnostics",
+      "ok": true,
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "actualBytes": 1423,
+      "actualSha256": "ab613b8a5bed047f8fb03a0678004aacb82096cd4404c941fce3adaf8a4328b0",
+      "expectedBytes": 1423,
+      "expectedSha256": "ab613b8a5bed047f8fb03a0678004aacb82096cd4404c941fce3adaf8a4328b0",
+      "message": "STL artifact exists and manifest hash/size match.",
+      "name": "artifact_manifest",
+      "passed": true,
+      "severity": "info",
+      "stlPath": "<fixture>/cube.stl"
+    },
+    {
+      "engine": "native-stl-parser",
+      "error": null,
+      "message": "STL mesh loaded.",
+      "name": "stl_load",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "bodyCount": 1,
+      "message": "Exact solids were validated at source apply (1 body).",
+      "name": "solid_validity",
+      "passed": true,
+      "severity": "info"
+    },
+    {
+      "candidatePairs": 0,
+      "interferences": [],
+      "message": "No body pair overlaps by more than 1.0 mm^3.",
+      "name": "body_interference",
+      "passed": true,
+      "severity": "info",
+      "thresholdMm3": 1
+    },
+    {
+      "actual": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "actualNormalized": [1, 1, 1],
+      "axisDeltas": [0, 0, 0],
+      "expected": {
+        "tolerance": 0.01,
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "expectedNormalized": [1, 1, 1],
+      "maxAxisDelta": 0,
+      "message": "Bounding box aspect ratio is within tolerance.",
+      "name": "aspect_ratio",
+      "passed": true,
+      "severity": "info"
+    }
+  ],
+  "contractType": "cadgen-ax.structural_report.v1",
+  "mainComponent": "unit_cube",
+  "passed": true,
+  "revisionId": "revision-structural-fixture-1",
+  "runId": "run-structural-fixture-1"
+}
