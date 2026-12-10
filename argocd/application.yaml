@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: team3-cad-check
+  namespace: openshift-gitops
+spec:
+  project: team3
+
+  source:
+    repoURL: https://github.com/kmj345/team3-cad-check.git
+    targetRevision: deploy
+    path: gitops
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team3
+
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
