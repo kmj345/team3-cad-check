@@ -1,0 +1,16 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: team3-cad-check-isolation
+  namespace: team3
+  labels:
+    app.kubernetes.io/part-of: team3-cad-check
+spec:
+  podSelector:
+    matchLabels:
+      app: team3-cad-check
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress: []
