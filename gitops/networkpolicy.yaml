@@ -9,8 +9,18 @@ spec:
   podSelector:
     matchLabels:
       app: team3-cad-check
+
   policyTypes:
     - Ingress
     - Egress
-  ingress: []
+
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              policy-group.network.openshift.io/ingress: ""
+      ports:
+        - protocol: TCP
+          port: 8080
+
   egress: []
