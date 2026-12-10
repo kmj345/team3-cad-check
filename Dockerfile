@@ -41,6 +41,17 @@ RUN chmod 755 /opt/cad-check/cad-samples/run_sample.py \
     && ln -s /opt/cad-check/cad-samples/run_sample.py /usr/local/bin/cad-check \
     && ln -s /opt/cad-check/ci/cad_geometry.py /usr/local/bin/cad-geometry \
     && ln -s /opt/cad-check/ci/verify_suite.py /usr/local/bin/cad-verify
+# Install API dependencies
+COPY api/requirements.txt /opt/cad-check/api/requirements.txt
+RUN python -m pip install --no-cache-dir -r /opt/cad-check/api/requirements.txt \
+    && python -m pip check
+
+# Copy API application
+COPY api/ /opt/cad-check/api/
+
 WORKDIR /work
 USER 10001:0
-CMD ["cad-check", "--help"]
+
+EXPOSE 8080
+
+CMD ["python", "-m", "uvicorn", "api.main:app", "--app-dir", "/opt/cad-check", "--host", "0.0.0.0", "--port", "8080"]

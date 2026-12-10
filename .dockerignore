@@ -34,3 +34,7 @@
 !ci/cad_geometry.py
 !ci/verify_suite.py
 !ci/fixtures/*
+!api/
+!api/main.py
+!api/requirements.txt
+!api/test_api.py
