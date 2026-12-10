@@ -1,0 +1,84 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: team3-cad-check
+  namespace: team3
+  labels:
+    app.kubernetes.io/part-of: team3-cad-check
+
+spec:
+  params:
+    - name: revision
+      type: string
+      description: GitHub commit SHA
+
+  workspaces:
+    - name: source
+    - name: dockerconfig
+
+  tasks:
+    - name: checkout
+      taskRef:
+        name: team3-cad-check-checkout
+      params:
+        - name: revision
+          value: $(params.revision)
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: build
+      runAfter:
+        - checkout
+      taskRef:
+        resolver: cluster
+        params:
+          - name: kind
+            value: task
+          - name: name
+            value: buildah-ns
+          - name: namespace
+            value: openshift-pipelines
+
+      params:
+        - name: IMAGE
+          value: ghcr.io/kmj345/team3-cad-check:$(tasks.checkout.results.revision)
+
+        - name: DOCKERFILE
+          value: ./src/Dockerfile
+
+        - name: CONTEXT
+          value: ./src
+
+        - name: TLS_VERIFY
+          value: "true"
+
+      workspaces:
+        - name: source
+          workspace: source
+
+        - name: dockerconfig
+          workspace: dockerconfig
+
+    - name: verify
+      runAfter:
+        - build
+      taskRef:
+        name: team3-cad-check-verify
+
+      params:
+        - name: image
+          value: ghcr.io/kmj345/team3-cad-check@$(tasks.build.results.IMAGE_DIGEST)
+
+    - name: promote
+      runAfter:
+        - verify
+      taskRef:
+        name: team3-cad-check-promote
+
+      params:
+        - name: revision
+          value: $(tasks.checkout.results.revision)
+
+        - name: image
+          value: ghcr.io/kmj345/team3-cad-check@$(tasks.build.results.IMAGE_DIGEST)

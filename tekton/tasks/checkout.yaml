@@ -1,0 +1,85 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: team3-cad-check-checkout
+  namespace: team3
+  labels:
+    app.kubernetes.io/part-of: team3-cad-check
+
+spec:
+  params:
+    - name: revision
+      type: string
+      description: GitHub commit SHA
+
+  workspaces:
+    - name: source
+
+  results:
+    - name: revision
+      description: Checked out commit SHA
+
+  steps:
+    - name: checkout
+      image: docker.io/alpine/git:2.49.1
+      workingDir: /tmp
+
+      env:
+        - name: HOME
+          value: /tmp
+
+        - name: REPO_URL
+          value: https://github.com/kmj345/team3-cad-check.git
+
+        - name: REVISION
+          value: $(params.revision)
+
+        - name: SOURCE_PATH
+          value: $(workspaces.source.path)
+
+      script: |
+        #!/bin/sh
+        set -eu
+        umask 002
+
+        case "$REVISION" in
+          *[!0-9a-f]*|"")
+            echo "Invalid commit SHA"
+            exit 1
+            ;;
+        esac
+
+        test "${#REVISION}" -eq 40
+
+        TEMP_DIR=$(mktemp -d)
+        trap 'rm -rf "$TEMP_DIR"' EXIT
+
+        git init "$TEMP_DIR/repo"
+        cd "$TEMP_DIR/repo"
+
+        git remote add origin "$REPO_URL"
+        git fetch --depth=1 origin "$REVISION"
+
+        ACTUAL_REVISION=$(git rev-parse FETCH_HEAD)
+        test "$ACTUAL_REVISION" = "$REVISION"
+
+        git archive \
+          --format=tar \
+          -o "$TEMP_DIR/source.tar" \
+          "$ACTUAL_REVISION"
+
+        mkdir "$SOURCE_PATH/src"
+
+        tar -xf "$TEMP_DIR/source.tar" \
+          -C "$SOURCE_PATH/src"
+
+        test -f "$SOURCE_PATH/src/Dockerfile"
+        test -f "$SOURCE_PATH/src/api/main.py"
+        test -f "$SOURCE_PATH/src/api/test_api.py"
+        test -f "$SOURCE_PATH/src/gitops/workload.yaml"
+
+        printf '%s' "$ACTUAL_REVISION" \
+          > "$(results.revision.path)"
+
+        echo "Checkout completed: $ACTUAL_REVISION"
+        ls -la "$SOURCE_PATH/src"

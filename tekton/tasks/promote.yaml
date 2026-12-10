@@ -1,0 +1,128 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: team3-cad-check-promote
+  namespace: team3
+  labels:
+    app.kubernetes.io/part-of: team3-cad-check
+
+spec:
+  params:
+    - name: revision
+      type: string
+    - name: image
+      type: string
+
+  steps:
+    - name: update-gitops
+      image: docker.io/alpine/git:2.49.1
+      workingDir: /tmp
+
+      env:
+        - name: HOME
+          value: /tmp
+
+        - name: REPO_URL
+          value: https://github.com/kmj345/team3-cad-check.git
+
+        - name: REVISION
+          value: $(params.revision)
+
+        - name: IMAGE_REF
+          value: $(params.image)
+
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: team3-cad-check-github
+              key: token
+
+        - name: GIT_TERMINAL_PROMPT
+          value: "0"
+
+      script: |
+        #!/bin/sh
+        set -eu
+
+        printf '%s\n' "$REVISION" \
+          | grep -Eq '^[0-9a-f]{40}$'
+
+        printf '%s\n' "$IMAGE_REF" \
+          | grep -Eq '^ghcr\.io/kmj345/team3-cad-check@sha256:[0-9a-f]{64}$'
+
+        TEMP_DIR=$(mktemp -d)
+        trap 'rm -rf "$TEMP_DIR"' EXIT
+
+        cat > "$TEMP_DIR/askpass.sh" <<'EOF'
+        #!/bin/sh
+        case "$1" in
+          *Username*) printf '%s\n' "kmj345" ;;
+          *Password*) printf '%s\n' "$GITHUB_TOKEN" ;;
+          *) exit 1 ;;
+        esac
+        EOF
+
+        chmod 700 "$TEMP_DIR/askpass.sh"
+        export GIT_ASKPASS="$TEMP_DIR/askpass.sh"
+        export LC_ALL=C
+
+        git init "$TEMP_DIR/repo"
+        cd "$TEMP_DIR/repo"
+
+        git remote add origin "$REPO_URL"
+
+        git fetch --no-tags origin \
+          refs/heads/main:refs/remotes/origin/main \
+          refs/heads/deploy:refs/remotes/origin/deploy
+
+        LATEST_REVISION=$(git rev-parse origin/main)
+
+        if [ "$LATEST_REVISION" != "$REVISION" ]; then
+          echo "A newer commit exists on main."
+          echo "Stopping outdated promotion."
+          exit 1
+        fi
+
+        git checkout -b deploy origin/deploy
+
+        git restore --source="$REVISION" \
+          --staged --worktree -- gitops/
+
+        grep -q '__IMAGE__' gitops/workload.yaml
+        grep -q '__REVISION__' gitops/workload.yaml
+
+        sed -i "s|__IMAGE__|$IMAGE_REF|g" \
+          gitops/workload.yaml
+
+        sed -i "s|__REVISION__|$REVISION|g" \
+          gitops/workload.yaml
+
+        if grep -Eq '__IMAGE__|__REVISION__' gitops/workload.yaml; then
+          echo "Unresolved template placeholders."
+          exit 1
+        fi
+
+        git config user.name "team3-cad-check-ci"
+        git config user.email "team3-cad-check-ci@users.noreply.github.com"
+
+        git add gitops/
+
+        if git diff --cached --quiet; then
+          echo "Deployment is already up to date."
+          exit 0
+        fi
+
+        git commit -m "Deploy CAD checker from $REVISION"
+
+        CURRENT_MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
+
+        if [ "$CURRENT_MAIN" != "$REVISION" ]; then
+          echo "Main changed during promotion."
+          exit 1
+        fi
+
+        git push origin HEAD:refs/heads/deploy
+
+        echo "===== Promotion completed ====="
+        echo "Source revision: $REVISION"
+        echo "Deployment image: $IMAGE_REF"

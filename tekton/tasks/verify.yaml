@@ -1,0 +1,46 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: team3-cad-check-verify
+  namespace: team3
+  labels:
+    app.kubernetes.io/part-of: team3-cad-check
+
+spec:
+  params:
+    - name: image
+      type: string
+      description: Built image reference with digest
+
+  steps:
+    - name: verify
+      image: $(params.image)
+      imagePullPolicy: Always
+      workingDir: /opt/cad-check
+
+      env:
+        - name: HOME
+          value: /tmp
+
+        - name: PYTHONDONTWRITEBYTECODE
+          value: "1"
+
+      computeResources:
+        requests:
+          cpu: 500m
+          memory: 1Gi
+        limits:
+          cpu: "2"
+          memory: 4Gi
+
+      script: |
+        #!/bin/sh
+        set -eu
+
+        echo "===== CAD regression tests ====="
+        cad-verify
+
+        echo "===== API integration tests ====="
+        python -m unittest -v api.test_api
+
+        echo "===== All verification tests passed ====="

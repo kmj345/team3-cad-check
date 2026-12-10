@@ -1,0 +1,48 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: team3-cad-check-manual-
+  namespace: team3
+  labels:
+    app.kubernetes.io/part-of: team3-cad-check
+
+spec:
+  pipelineRef:
+    name: team3-cad-check
+
+  params:
+    - name: revision
+      value: "__REVISION__"
+
+  taskRunTemplate:
+    serviceAccountName: team3-cad-check-ci
+    podTemplate:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      imagePullSecrets:
+        - name: team3-cad-check-pull
+
+  taskRunSpecs:
+    - pipelineTaskName: build
+      serviceAccountName: pipeline
+
+  timeouts:
+    pipeline: "1h"
+
+  workspaces:
+    - name: source
+      volumeClaimTemplate:
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          storageClassName: gp3-csi
+          resources:
+            requests:
+              storage: 1Gi
+
+    - name: dockerconfig
+      secret:
+        secretName: team3-cad-check-ghcr
+        items:
+          - key: .dockerconfigjson
+            path: config.json
