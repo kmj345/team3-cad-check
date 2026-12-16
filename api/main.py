@@ -46,7 +46,10 @@ async def authenticate(request: Request, call_next):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "version": "v1"
+    }
 
 
 @app.post("/check")
