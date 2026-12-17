@@ -17,7 +17,7 @@ spec:
         app: team3-cad-check
         app.kubernetes.io/part-of: team3-cad-check
       annotations:
-        source-revision: "9975c5df2481dd929edfe9032923e4b935171207"
+        source-revision: "6d1fc62b421936cc622502f11c15d910ee193837"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -30,7 +30,7 @@ spec:
 
       containers:
         - name: api
-          image: ghcr.io/kmj345/team3-cad-check@sha256:ae5bc88cf9e587ccd52b912624f7786704e126e9f8a555d7b7a5e9a857dc529a
+          image: ghcr.io/kmj345/team3-cad-check@sha256:d4c4e8c2e6efa645da0e69949b8b4bd37bc39c9b349c00c454e9c72e003d89af
           imagePullPolicy: Always
 
           env:
