@@ -38,3 +38,5 @@
 !api/main.py
 !api/requirements.txt
 !api/test_api.py
+!api/rules.json
+!cad-samples/joint_policy.py

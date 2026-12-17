@@ -1,6 +1,7 @@
 import json
 import os
 import hmac
+import hashlib
 import subprocess
 import tempfile
 from pathlib import Path
@@ -15,6 +16,10 @@ app = FastAPI(
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
 CHECK_TIMEOUT = 120
+RULES = json.loads(Path(__file__).with_name("rules.json").read_bytes())
+if type(RULES["requireLidContact"]) is not bool:
+    raise ValueError("requireLidContact must be a boolean")
+RULE_VERSION = "v2" if RULES["requireLidContact"] else "v1"
 
 
 # API Key authentication
@@ -48,7 +53,8 @@ async def authenticate(request: Request, call_next):
 def health():
     return {
         "status": "ok",
-        "version": "v1"
+        "version": RULE_VERSION,
+        "requireLidContact": RULES["requireLidContact"]
     }
 
 
@@ -133,7 +139,10 @@ def check(
                 report_path.read_text(encoding="utf-8")
             )
 
-            if not isinstance(report, dict):
+            if (not isinstance(report, dict)
+                    or report.get("ruleVersion") != RULE_VERSION
+                    or report.get("passed") is not (result.returncode == 0)
+                    or report.get("revisionId") != hashlib.sha256(model_data).hexdigest()):
                 raise ValueError("Invalid report")
 
         except (OSError, ValueError):
@@ -144,5 +153,7 @@ def check(
             "status": "PASS" if result.returncode == 0 else "FAIL",
             "passed": result.returncode == 0,
             "exit_code": result.returncode,
+            "ruleVersion": RULE_VERSION,
+            "planSha256": hashlib.sha256(plan_data).hexdigest(),
             "report": report
         }

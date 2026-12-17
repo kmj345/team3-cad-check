@@ -12,6 +12,8 @@ import tempfile
 import time
 import uuid
 
+from joint_policy import lid_contact
+
 
 ROOT = Path(__file__).resolve().parent
 WORKER = (ROOT.parent / "cadgen-ax-structural-check" / "src-tauri" / "sidecars"
@@ -36,6 +38,7 @@ def check_model(source_path, plan_path, anchor, output):
     if not assembly.toCompound().exportStl(str(stl_path)):
         raise RuntimeError("Assembly STL export failed")
 
+    parts = {}
     bodies = []
     (output / "bodies").mkdir()
     for number, (shape, name, placement, _) in enumerate(assembly, start=1):
@@ -46,6 +49,7 @@ def check_model(source_path, plan_path, anchor, output):
         path = output / relative
         if not body.exportBrep(str(path)):
             raise RuntimeError(f"BREP export failed for {name}")
+        parts.setdefault(name.rsplit("/", 1)[-1], []).append(body)
         bodies.append({
             "bodyNumber": number, "label": name.rsplit("/", 1)[-1],
             "path": relative, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -77,8 +81,15 @@ def check_model(source_path, plan_path, anchor, output):
     report = json.loads(result.stdout)
     if report["contractType"] != "cadgen-ax.structural_report.v1" or report["runId"] != run_id:
         raise RuntimeError("Unexpected structural report")
+    rules = json.loads((ROOT.parent / "api" / "rules.json").read_bytes())
+    if rules["requireLidContact"]:
+        joint = lid_contact(parts, plan)
+        if joint is not None:
+            report["checks"].append(joint)
+            report["passed"] = report["passed"] and joint["passed"]
+    report["ruleVersion"] = "v2" if rules["requireLidContact"] else "v1"
     report_path = output / "structural_report.json"
-    report_path.write_bytes(result.stdout)
+    write_json(report_path, report)
     status = "PASS" if report["passed"] else "FAIL"
     print(f"{status}  {sample}")
     for check in report["checks"]:

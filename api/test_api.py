@@ -89,6 +89,39 @@ class TestCADAPI(unittest.TestCase):
         self.assertIsInstance(data["report"], dict)
         self.assertTrue(data["report"])
 
+    def test_lid_policy(self):
+        import json
+        from api.main import RULES, RULE_VERSION
+        self.assertEqual(self.client.get("/health").json()["version"], RULE_VERSION)
+        plan = json.loads((SAMPLES / "plan.json").read_text())
+        plan["mainComponent"]["name"] = "housing"
+        plan["runtimeConstraints"]["mainComponentAnnotation"] = "# @main_component housing"
+        plan["expectedAspectRatio"] = {"x": 10, "y": 10, "z": 20, "tolerance": 0.3}
+        plan["requireLidContact"] = False  # client cannot override server rules
+        for z in (11, 10):
+            with self.subTest(z=z):
+                source = f"""import cadquery as cq
+# @main_component housing
+assembly = cq.Assembly(name="case")
+body = cq.Solid.makeBox(10, 10, 10)
+assembly.add(body, name="housing")
+assembly.add(body.translate((0, 0, {z})), name="lid")
+"""
+                response = self.client.post("/check", files={
+                    "model": ("model.py", source.encode()),
+                    "plan": ("plan.json", json.dumps(plan).encode())
+                })
+                self.assertEqual(response.status_code, 200, response.text)
+                data = response.json()
+                self.assertEqual(data["ruleVersion"], RULE_VERSION)
+                self.assertEqual(data["passed"], z == 10 or not RULES["requireLidContact"])
+                checks = [c for c in data["report"]["checks"] if c["name"] == "lid_contact"]
+                if RULES["requireLidContact"]:
+                    self.assertEqual(checks[0]["signedGapMm"], z - 10)
+                    self.assertEqual(checks[0]["reason"], "CONTACT" if z == 10 else "GAP")
+                else:
+                    self.assertFalse(checks)
+
     def test_invalid_extension(self):
         response = self.client.post(
             "/check",
